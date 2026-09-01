@@ -118,13 +118,14 @@ function bindNavigationEvents(): void {
 }
 
 // Refleja automáticamente los cambios de loading/error de Zustand en el formulario.
-function bindApiState(): void {
-  travelStore.subscribe((state, previousState) => {
+function bindApiState(): () => void {
+  const unsubscribe = travelStore.subscribe((state, previousState) => {
     if (state.loading !== previousState.loading || state.error !== previousState.error) {
       renderBookingApiState();
     }
   });
   renderBookingApiState();
+  return unsubscribe;
 }
 
 export function bindEvents(): boolean {
@@ -138,6 +139,7 @@ export function bindEvents(): boolean {
   }
 
   // La captura permite manejar errores de imágenes, que no hacen bubble normalmente.
+  const lifecycle = new AbortController();
   document.addEventListener(
     'error',
     (event) => {
@@ -145,12 +147,23 @@ export function bindEvents(): boolean {
         hideBrokenDestinationImage(event.target);
       }
     },
-    true,
+    { capture: true, signal: lifecycle.signal },
   );
   bindDestinationSelection(destinationGrid);
   bindBookingEvents(bookingForm);
   bindCatalogEvents();
   bindNavigationEvents();
-  bindApiState();
+  const unsubscribeApiState = bindApiState();
+
+  // Al saltar a otra página el formulario desaparece: se liberan los listeners globales
+  // para que la store no intente renderizar un DOM que ya no existe.
+  document.addEventListener(
+    'astro:before-swap',
+    () => {
+      lifecycle.abort();
+      unsubscribeApiState();
+    },
+    { once: true },
+  );
   return true;
 }

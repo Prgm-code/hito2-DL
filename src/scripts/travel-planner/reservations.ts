@@ -65,7 +65,7 @@ export function renderReservations(): void {
 }
 
 // Mantiene sincronizados store, panel visible, pestañas ARIA y contenido de reservas.
-export function setActiveView(view: PlannerView): void {
+function applyActiveView(view: PlannerView): void {
   travelStore.getState().setView(view);
   document.querySelectorAll<HTMLElement>('[data-panel]').forEach((panel) => {
     panel.hidden = panel.dataset.panel !== view;
@@ -76,4 +76,25 @@ export function setActiveView(view: PlannerView): void {
     tab.setAttribute('aria-selected', String(active));
   });
   if (view === PlannerView.RESERVATIONS) renderReservations();
+}
+
+// El cambio de panel se envuelve en una View Transition del mismo documento cuando el
+// navegador la soporta; la lógica de estado es idéntica con o sin animación.
+export function setActiveView(view: PlannerView, animate = true): void {
+  const panels = [...document.querySelectorAll<HTMLElement>('[data-panel]')];
+  const alreadyVisible = panels.some((panel) => panel.dataset.panel === view && !panel.hidden);
+  if (!animate || alreadyVisible || typeof document.startViewTransition !== 'function') {
+    applyActiveView(view);
+    return;
+  }
+
+  panels.forEach((panel) => {
+    panel.style.viewTransitionName = `panel-${panel.dataset.panel}`;
+  });
+  const transition = document.startViewTransition(() => applyActiveView(view));
+  transition.finished.finally(() => {
+    panels.forEach((panel) => {
+      panel.style.viewTransitionName = '';
+    });
+  });
 }

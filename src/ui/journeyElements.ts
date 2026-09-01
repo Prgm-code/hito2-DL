@@ -644,7 +644,7 @@ export function createJourneyError(error: ApiErrorView | string): DocumentFragme
     'div',
     { className: 'grid max-w-[520px] justify-items-center text-center' },
     createElement('div', {
-      className: 'loading-error font-mono !text-[20px] font-black',
+      className: 'loading-error font-mono text-[20px]! font-black',
       text: isApiError ? String(error.status ?? 'OFF') : '!',
     }),
     isApiError &&
@@ -666,8 +666,7 @@ export function createJourneyError(error: ApiErrorView | string): DocumentFragme
   if (isApiError)
     actions.append(
       createElement('button', {
-        className:
-          'cursor-pointer rounded-full border-0 bg-[var(--green)] px-4 py-2.5 text-[12px] font-extrabold text-[var(--night)] disabled:cursor-wait disabled:opacity-55',
+        className: 'btn btn-primary min-h-[40px] text-[12px]',
         text: 'Reintentar salto',
         attrs: { type: 'button' },
         dataset: { retryJourney: 'true' },
@@ -675,7 +674,7 @@ export function createJourneyError(error: ApiErrorView | string): DocumentFragme
     );
   actions.append(
     createElement('a', {
-      className: 'journey-error-link !m-0',
+      className: 'btn btn-ghost min-h-[40px] text-[12px]',
       text: 'Volver a mis reservas',
       attrs: { href: '/' },
     }),

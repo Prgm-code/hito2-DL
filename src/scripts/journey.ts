@@ -195,4 +195,13 @@ async function initializeJourney(): Promise<void> {
   }
 }
 
-void initializeJourney();
+// Mismo patrón que app.ts: el módulo vive toda la sesión, la bitácora arranca por página.
+function boot(): void {
+  const content = document.getElementById('journey-content');
+  if (!content || content.dataset.booted) return;
+  content.dataset.booted = 'true';
+  void initializeJourney();
+}
+
+boot();
+document.addEventListener('astro:page-load', boot);

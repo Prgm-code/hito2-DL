@@ -7,7 +7,7 @@ import {
 } from 'scripts/travel-planner/catalog';
 import { knownLocations, setBaseCompanions } from 'scripts/travel-planner/context';
 import { bindEvents } from 'scripts/travel-planner/events';
-import { renderReservations } from 'scripts/travel-planner/reservations';
+import { renderReservations, setActiveView } from 'scripts/travel-planner/reservations';
 import { getCharacters, getLocations } from 'services/rickAndMortyApi';
 import { travelStore } from 'stores/travelStore';
 
@@ -48,7 +48,11 @@ async function loadInitialData(): Promise<void> {
 // Arranca listeners y estado local antes de consultar los catálogos remotos.
 export async function initializeApp(): Promise<void> {
   if (!bindEvents()) return;
+  // El HTML llega limpio en cada visita (también al volver desde la bitácora con el router):
+  // el borrador en memoria se alinea con el formulario vacío y se restaura la pestaña activa.
+  travelStore.getState().resetDraft();
   renderReservations();
+  setActiveView(travelStore.getState().activeView, false);
   renderQuote();
   await loadInitialData();
 }

@@ -1,10 +1,57 @@
 /* Contenido del modal creado dinámicamente por journey.ts. */
+.details-modal {
+  position: fixed;
+  inset: 0;
+  width: min(680px, calc(100% - 32px));
+  max-height: min(800px, calc(100dvh - 32px));
+  overflow: hidden;
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgba(169, 245, 44, 0.24);
+  border-radius: 22px;
+  color: #e8eee9;
+  background: #0b1812;
+  box-shadow:
+    0 30px 100px rgba(0, 0, 0, 0.65),
+    0 0 60px rgba(169, 245, 44, 0.08);
+}
 .details-modal::backdrop {
   background: rgba(2, 8, 5, 0.78);
   backdrop-filter: blur(7px);
 }
 .details-modal[open] {
-  animation: modal-enter 0.2s ease-out;
+  animation: modal-enter 0.3s var(--ease-out);
+}
+.modal-scroll {
+  position: relative;
+  max-height: min(800px, calc(100dvh - 32px));
+  overflow-y: auto;
+  scrollbar-color: #4e624f transparent;
+}
+.modal-close {
+  position: sticky;
+  top: 15px;
+  z-index: 5;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  float: right;
+  place-items: center;
+  margin: 15px 15px -49px 0;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  color: white;
+  background: rgba(7, 17, 13, 0.8);
+  backdrop-filter: blur(5px);
+  font-size: 20px;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.modal-close:hover {
+  color: var(--night);
+  background: var(--green);
 }
 
 .modal-character-hero {
@@ -66,7 +113,7 @@
   right: 32px;
   bottom: 24px;
   color: rgba(169, 245, 44, 0.14);
-  font-family: monospace;
+  font-family: var(--font-mono);
   font-size: 70px;
   font-weight: 900;
 }
@@ -151,7 +198,7 @@
 }
 .modal-related-list article > b {
   color: var(--green);
-  font-family: monospace;
+  font-family: var(--font-mono);
   font-size: 10px;
 }
 .modal-related-list article > span {
@@ -228,7 +275,8 @@
 @keyframes modal-enter {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.98);
+    transform: translateY(14px) scale(0.96);
+    filter: blur(6px) brightness(1.5);
   }
 }
 

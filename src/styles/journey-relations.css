@@ -66,7 +66,7 @@
   border-radius: 50%;
   color: var(--night);
   background: var(--green);
-  font-family: monospace;
+  font-family: var(--font-mono);
   font-size: 9.5px;
 }
 .relation-title h3 {
@@ -222,7 +222,7 @@
 }
 .related-episode > span {
   color: var(--green);
-  font-family: monospace;
+  font-family: var(--font-mono);
   font-size: 10px;
 }
 .related-episode h3 {
