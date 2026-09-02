@@ -24,8 +24,30 @@
 }
 
 .hero-accent {
+  position: relative;
+  display: inline-block;
   color: var(--green);
   text-shadow: 0 0 34px rgba(169, 245, 44, 0.35);
+}
+
+/* Capas glitch: copias desplazadas en cyan/magenta que cortan el texto cada tanto. */
+.hero-accent::before,
+.hero-accent::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hero-accent::before {
+  color: var(--cyan);
+  animation: glitch-a 5.5s steps(1) infinite;
+}
+
+.hero-accent::after {
+  color: var(--magenta);
+  animation: glitch-b 5.5s steps(1) infinite;
 }
 
 .hero-lead {
@@ -238,6 +260,55 @@
 @keyframes hero-float {
   50% {
     translate: 0 -10px;
+  }
+}
+
+/* Glitch intermitente: dos ráfagas cortas por ciclo, el resto del tiempo invisible. */
+@keyframes glitch-a {
+  0%,
+  91.9%,
+  96.1%,
+  100% {
+    opacity: 0;
+  }
+  92% {
+    opacity: 0.85;
+    transform: translate(-3px, 1px);
+    clip-path: inset(12% 0 58% 0);
+  }
+  93.5% {
+    opacity: 0.85;
+    transform: translate(2px, -1px);
+    clip-path: inset(64% 0 8% 0);
+  }
+  95% {
+    opacity: 0.85;
+    transform: translate(-2px, 0);
+    clip-path: inset(38% 0 42% 0);
+  }
+}
+
+@keyframes glitch-b {
+  0%,
+  91.9%,
+  96.1%,
+  100% {
+    opacity: 0;
+  }
+  92% {
+    opacity: 0.85;
+    transform: translate(3px, -1px);
+    clip-path: inset(58% 0 12% 0);
+  }
+  93.5% {
+    opacity: 0.85;
+    transform: translate(-2px, 1px);
+    clip-path: inset(6% 0 76% 0);
+  }
+  95% {
+    opacity: 0.85;
+    transform: translate(2px, 1px);
+    clip-path: inset(44% 0 36% 0);
   }
 }
 

@@ -56,7 +56,61 @@
   pointer-events: none;
 }
 
-/* Destello verde que sale del punto donde se abre el portal. */
+/* Capa CRT: scanlines, viñeta y parpadeo de monitor viejo sobre toda la consola. */
+.crt-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.crt-layer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.035) 0 1px,
+    transparent 1px 3px
+  );
+  mix-blend-mode: overlay;
+  animation: crt-flicker 4.2s steps(12) infinite;
+}
+
+.crt-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 120% 90% at 50% 45%, transparent 62%, rgb(1 4 2 / 0.55) 100%),
+    linear-gradient(
+      to bottom,
+      rgb(151 247 93 / 0.04),
+      transparent 12%,
+      transparent 88%,
+      rgb(77 232 244 / 0.03)
+    );
+}
+
+/* Línea de barrido que recorre la pantalla como una señal de uplink. */
+.crt-layer .scanline {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 120px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(151 247 93 / 0.05) 45%,
+    rgb(151 247 93 / 0.09) 50%,
+    rgb(151 247 93 / 0.05) 55%,
+    transparent
+  );
+  animation: scanline-sweep 9s linear infinite;
+}
+
+/* Destello del portal que sale del punto donde se abre el salto. */
 .jump-flash {
   position: fixed;
   inset: 0;
@@ -65,8 +119,8 @@
   background: radial-gradient(
     circle at var(--portal-x) var(--portal-y),
     rgba(223, 255, 178, 0.95),
-    rgba(169, 245, 44, 0.6) 16%,
-    rgba(121, 216, 230, 0.2) 36%,
+    rgba(151, 247, 93, 0.6) 16%,
+    rgba(77, 232, 244, 0.2) 36%,
     transparent 62%
   );
   mix-blend-mode: screen;
@@ -77,17 +131,52 @@
   animation: jump-flash 0.85s ease-out both;
 }
 
-/* Salto entre páginas: la vista actual colapsa y la nueva se abre como un portal. */
+/* Anillo del portal que se expande desde el punto de apertura. */
+.jump-flash::before,
+.jump-flash::after {
+  content: "";
+  position: absolute;
+  left: var(--portal-x);
+  top: var(--portal-y);
+  width: 40px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  opacity: 0;
+}
+
+.jump-flash::before {
+  border: 3px solid rgb(223 255 178 / 0.9);
+  box-shadow:
+    0 0 32px rgb(151 247 93 / 0.8),
+    inset 0 0 24px rgb(151 247 93 / 0.6);
+}
+
+.jump-flash::after {
+  border: 2px dashed rgb(77 232 244 / 0.7);
+  box-shadow: 0 0 24px rgb(77 232 244 / 0.5);
+}
+
+.jump-flash.active::before {
+  animation: portal-ring 0.85s var(--ease-portal) both;
+}
+
+.jump-flash.active::after {
+  animation: portal-ring 0.85s 0.08s var(--ease-portal) both;
+}
+
+/* Salto entre páginas: la vista actual es absorbida por el portal y la nueva se abre desde él. */
 ::view-transition-group(root) {
-  animation-duration: 0.62s;
+  animation-duration: 0.68s;
 }
 
 ::view-transition-old(root) {
-  animation: jump-out 0.42s cubic-bezier(0.55, 0, 0.6, 0.2) both;
+  transform-origin: var(--portal-x) var(--portal-y);
+  animation: jump-out 0.45s cubic-bezier(0.55, 0, 0.6, 0.2) both;
 }
 
 ::view-transition-new(root) {
-  animation: jump-in 0.62s var(--ease-out) both;
+  animation: jump-in 0.68s var(--ease-portal) both;
 }
 
 /* Elementos compartidos entre páginas. */
@@ -99,16 +188,17 @@
 
 ::view-transition-group(journey-stage) {
   z-index: 2;
-  animation-duration: 0.62s;
-  animation-timing-function: var(--ease-out);
+  animation-duration: 0.68s;
+  animation-timing-function: var(--ease-portal);
 }
 
 ::view-transition-old(journey-stage) {
-  animation: fade-out 0.25s ease both;
+  transform-origin: var(--portal-x) var(--portal-y);
+  animation: stage-absorb 0.4s cubic-bezier(0.55, 0, 0.6, 0.2) both;
 }
 
 ::view-transition-new(journey-stage) {
-  animation: fade-in 0.45s 0.12s var(--ease-out) both;
+  animation: stage-emerge 0.55s 0.1s var(--ease-portal) both;
 }
 
 /* Cambio de panel dentro de la misma página (destinos ↔ reservas). */
@@ -339,6 +429,40 @@
   }
 }
 
+@keyframes crt-flicker {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  8% {
+    opacity: 0.65;
+  }
+  9% {
+    opacity: 0.9;
+  }
+  42% {
+    opacity: 0.75;
+  }
+  43% {
+    opacity: 0.95;
+  }
+  71% {
+    opacity: 0.7;
+  }
+  72% {
+    opacity: 0.88;
+  }
+}
+
+@keyframes scanline-sweep {
+  from {
+    transform: translateY(-140px);
+  }
+  to {
+    transform: translateY(110vh);
+  }
+}
+
 @keyframes jump-flash {
   0% {
     opacity: 0;
@@ -351,25 +475,62 @@
   }
 }
 
+@keyframes portal-ring {
+  0% {
+    opacity: 0;
+    scale: 0.2;
+    rotate: 0deg;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 34;
+    rotate: 140deg;
+  }
+}
+
 @keyframes jump-out {
   to {
     opacity: 0;
-    transform: scale(0.93) rotate(-1deg);
-    filter: blur(14px) saturate(2.2) hue-rotate(30deg) brightness(1.35);
+    transform: scale(0.82) rotate(-1.5deg);
+    filter: blur(16px) saturate(2.4) hue-rotate(35deg) brightness(1.5);
   }
 }
 
 @keyframes jump-in {
   from {
     clip-path: circle(0% at var(--portal-x) var(--portal-y));
-    filter: brightness(2.2) saturate(1.8) blur(5px);
+    filter: brightness(2.4) saturate(1.9) blur(6px);
   }
-  60% {
-    filter: brightness(1.1) saturate(1.15) blur(0);
+  55% {
+    filter: brightness(1.12) saturate(1.2) blur(0);
   }
   to {
     clip-path: circle(165% at var(--portal-x) var(--portal-y));
     filter: none;
+  }
+}
+
+/* La tarjeta de reserva es absorbida por el portal al iniciar el viaje. */
+@keyframes stage-absorb {
+  to {
+    opacity: 0;
+    transform: scale(0.35) rotate(6deg);
+    filter: blur(10px) saturate(2.6) hue-rotate(60deg) brightness(1.8);
+  }
+}
+
+/* El escenario del viaje emerge del portal con un destello verde. */
+@keyframes stage-emerge {
+  from {
+    opacity: 0;
+    transform: scale(1.12);
+    filter: blur(12px) brightness(2.2) saturate(1.8);
+  }
+  60% {
+    filter: blur(0) brightness(1.1);
   }
 }
 
@@ -386,18 +547,6 @@
     opacity: 0;
     transform: translateY(16px) scale(0.995);
     filter: blur(6px) brightness(1.4);
-  }
-}
-
-@keyframes fade-out {
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
   }
 }
 

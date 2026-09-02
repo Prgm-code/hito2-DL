@@ -50,6 +50,27 @@
   pointer-events: none;
 }
 
+/* Esquinas tipo HUD: marcas de escuadra en las cuatro esquinas del panel. */
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: calc(var(--radius) - 7px);
+  background:
+    linear-gradient(var(--line), var(--line)) top left / 12px 1.5px,
+    linear-gradient(var(--line), var(--line)) top left / 1.5px 12px,
+    linear-gradient(var(--line), var(--line)) top right / 12px 1.5px,
+    linear-gradient(var(--line), var(--line)) top right / 1.5px 12px,
+    linear-gradient(var(--line), var(--line)) bottom left / 12px 1.5px,
+    linear-gradient(var(--line), var(--line)) bottom left / 1.5px 12px,
+    linear-gradient(var(--line), var(--line)) bottom right / 12px 1.5px,
+    linear-gradient(var(--line), var(--line)) bottom right / 1.5px 12px;
+  background-repeat: no-repeat;
+  opacity: 0.9;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+
 .section-kicker {
   color: var(--green);
   font-family: var(--font-mono);
@@ -174,6 +195,7 @@
 .nav-link:hover,
 .nav-link.active {
   color: var(--ink);
+  text-shadow: 0 0 14px rgb(151 247 93 / 0.45);
 }
 
 .nav-link.active::after {
@@ -495,6 +517,23 @@ input[type="date"].control::-webkit-calendar-picker-indicator {
     radial-gradient(circle at 32% 72%, rgba(117, 190, 25, 0.65) 0 6%, transparent 7%),
     radial-gradient(ellipse at center, #caff53 0, #9ae528 47%, #4d930d 100%);
   box-shadow: inset 0 0 55px rgba(42, 104, 8, 0.72);
+}
+
+.portal-hole::before {
+  content: "";
+  position: absolute;
+  inset: -22%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0 12%,
+    rgb(240 255 190 / 0.35) 20%,
+    transparent 30%,
+    rgb(43 103 8 / 0.28) 48%,
+    transparent 58%,
+    rgb(240 255 190 / 0.3) 74%,
+    transparent 86%
+  );
+  animation: portal-spin 9s linear infinite;
 }
 
 .portal-hole::after {

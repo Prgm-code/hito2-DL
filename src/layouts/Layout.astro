@@ -29,6 +29,9 @@ const description =
   <body class="min-h-screen min-w-80 overflow-x-hidden">
     <div class="void-layer" aria-hidden="true"></div>
     <StarField />
+    <div class="crt-layer" aria-hidden="true" transition:persist="crt-layer">
+      <span class="scanline"></span>
+    </div>
     <div class="jump-flash" aria-hidden="true" transition:persist="jump-flash"></div>
     <slot />
     <script>

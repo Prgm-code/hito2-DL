@@ -5,6 +5,7 @@
 }
 
 .reservation-item {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) 0.75fr 0.65fr auto;
   align-items: center;
@@ -15,12 +16,33 @@
   background: rgba(255, 255, 255, 0.03);
   transition:
     border-color 0.2s,
-    background 0.2s;
+    background 0.2s,
+    box-shadow 0.2s;
+}
+
+/* Acento lateral que se enciende al pasar el cursor. */
+.reservation-item::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--green);
+  box-shadow: 0 0 12px var(--green);
+  opacity: 0;
+  transition: opacity 0.2s;
 }
 
 .reservation-item:hover {
   border-color: rgba(169, 245, 44, 0.35);
   background: rgba(169, 245, 44, 0.04);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.35);
+}
+
+.reservation-item:hover::before {
+  opacity: 1;
 }
 
 .reservation-route {
@@ -126,6 +148,17 @@
   transform: translateY(-1px);
 }
 
+/* El botón de salto respira como un portal listo para abrirse. */
+.start-trip:not(.completed-trip) {
+  animation: trip-ready 2.6s ease-in-out infinite;
+}
+
+.status.en-curso {
+  color: var(--cyan);
+  background: rgba(121, 216, 230, 0.14);
+  animation: en-curso-pulse 1.8s ease-in-out infinite;
+}
+
 .completed-trip {
   border-color: var(--line-soft);
   color: var(--ink);
@@ -155,11 +188,6 @@
 .status.cancelada {
   color: #b9a7a2;
   background: rgba(255, 255, 255, 0.08);
-}
-
-.status.en-curso {
-  color: var(--cyan);
-  background: rgba(121, 216, 230, 0.14);
 }
 
 .status.completada {
@@ -223,6 +251,19 @@
 .empty-state.compact span {
   margin: 4px 0 10px;
   font-size: 11px;
+}
+
+@keyframes trip-ready {
+  50% {
+    box-shadow: 0 0 22px rgba(169, 245, 44, 0.45);
+  }
+}
+
+@keyframes en-curso-pulse {
+  50% {
+    background: rgba(121, 216, 230, 0.26);
+    box-shadow: 0 0 14px rgba(121, 216, 230, 0.25);
+  }
 }
 
 @media (max-width: 1100px) {

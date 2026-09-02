@@ -196,4 +196,6 @@ await writeFile(join(OUT_DIR, 'seed.sql'), buildSeedSql(characters, locations, e
 console.log(
   `\nListo: ${characters.length} personajes, ${locations.length} ubicaciones, ${episodes.length} episodios.`,
 );
-console.log('Archivos en db/: seed.sql, data/characters.json, data/locations.json, data/episodes.json');
+console.log(
+  'Archivos en db/: seed.sql, data/characters.json, data/locations.json, data/episodes.json',
+);
