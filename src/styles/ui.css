@@ -462,6 +462,7 @@ input[type="date"].control::-webkit-calendar-picker-indicator {
   width: var(--portal-size);
   aspect-ratio: 1;
   place-items: center;
+  pointer-events: auto;
   filter: drop-shadow(0 0 28px rgb(151 247 93 / 0.28));
   animation: portal-drift 8s ease-in-out infinite;
 }

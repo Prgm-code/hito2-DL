@@ -172,6 +172,33 @@ function startPortal(canvas: HTMLCanvasElement): void {
   group.rotation.y = -0.18;
   scene.add(group);
 
+  const restTilt = { x: 0.16, y: -0.18 };
+  const look = { x: 0, y: 0 };
+  const lookTarget = { x: 0, y: 0 };
+  let scrollTilt = 0;
+  const events = new AbortController();
+
+  function aimFromPointer(clientX: number, clientY: number): void {
+    const box = (wrap ?? canvas).getBoundingClientRect();
+    if (box.width <= 0 || box.height <= 0) return;
+    const nx = ((clientX - box.left) / box.width) * 2 - 1;
+    const ny = ((clientY - box.top) / box.height) * 2 - 1;
+    lookTarget.y = Math.max(-1, Math.min(1, nx)) * 0.55;
+    lookTarget.x = Math.max(-1, Math.min(1, -ny)) * 0.48;
+  }
+
+  function resetAim(): void {
+    lookTarget.x = 0;
+    lookTarget.y = 0;
+  }
+
+  function updateScrollTilt(): void {
+    const box = (wrap ?? canvas).getBoundingClientRect();
+    const mid = box.top + box.height / 2;
+    const view = window.innerHeight || 1;
+    scrollTilt = Math.max(-1, Math.min(1, (view * 0.42 - mid) / view));
+  }
+
   const portalMat = new THREE.ShaderMaterial({
     uniforms: {
       uTime: { value: 0 },
@@ -302,8 +329,14 @@ function startPortal(canvas: HTMLCanvasElement): void {
     resize();
     const time = reduceMotion.matches ? 1.1 : (now - born) / 1000;
     portalMat.uniforms.uTime.value = time;
-    group.rotation.y = -0.18 + Math.sin(time * 0.28) * 0.08;
-    group.rotation.x = 0.16 + Math.sin(time * 0.22) * 0.05;
+    look.x += (lookTarget.x - look.x) * 0.08;
+    look.y += (lookTarget.y - look.y) * 0.08;
+    group.rotation.x = restTilt.x + Math.sin(time * 0.22) * 0.05 + look.x + scrollTilt * 0.28;
+    group.rotation.y = restTilt.y + Math.sin(time * 0.28) * 0.08 + look.y;
+    group.rotation.z = look.y * 0.14;
+    group.position.x = look.y * 0.08;
+    group.position.y = -look.x * 0.06;
+    keyLight.position.set(0.55 + look.y * 1.4, 0.7 - look.x * 1.1, 1.4);
     placeBubbles(time);
     placeSparks(time);
     renderer.render(scene, camera);
@@ -312,6 +345,7 @@ function startPortal(canvas: HTMLCanvasElement): void {
   function loop(now: number): void {
     if (!canvas.isConnected) {
       cancelAnimationFrame(frame);
+      events.abort();
       portalGeo.dispose();
       portalMat.dispose();
       bubbleGeo.dispose();
@@ -339,7 +373,22 @@ function startPortal(canvas: HTMLCanvasElement): void {
   });
   io.observe(canvas);
 
+  const host = wrap ?? canvas;
+  if (!reduceMotion.matches) {
+    host.addEventListener(
+      'pointermove',
+      (event) => {
+        aimFromPointer(event.clientX, event.clientY);
+      },
+      { signal: events.signal },
+    );
+    host.addEventListener('pointerleave', resetAim, { signal: events.signal });
+    window.addEventListener('scroll', updateScrollTilt, { signal: events.signal, passive: true });
+    updateScrollTilt();
+  }
+
   window.addEventListener('resize', () => {
+    updateScrollTilt();
     if (reduceMotion.matches || document.hidden || !visible) paint(performance.now());
   });
   reduceMotion.addEventListener('change', restart);
