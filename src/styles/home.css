@@ -89,16 +89,12 @@
 .hero-visual {
   position: relative;
   display: grid;
-  min-height: 400px;
+  min-height: 460px;
   place-items: center;
 }
 
 .hero-visual .portal-wrap {
-  animation: hero-float 7s ease-in-out infinite;
-}
-
-.hero-visual .portal-hole {
-  color: rgba(7, 17, 13, 0.82);
+  animation: portal-drift 9s ease-in-out infinite;
 }
 
 .hero-readout {
@@ -257,12 +253,6 @@
   background: rgba(255, 255, 255, 0.12);
 }
 
-@keyframes hero-float {
-  50% {
-    translate: 0 -10px;
-  }
-}
-
 /* Glitch intermitente: dos ráfagas cortas por ciclo, el resto del tiempo invisible. */
 @keyframes glitch-a {
   0%,
@@ -339,7 +329,7 @@
   }
 
   .hero-visual {
-    min-height: 340px;
+    min-height: 380px;
     order: -1;
   }
 
@@ -371,7 +361,7 @@
   }
 
   .hero-visual {
-    min-height: 300px;
+    min-height: 320px;
   }
 
   .hero-readout {

@@ -109,12 +109,12 @@
 .lost-digits {
   display: flex;
   gap: 0.02em;
-  color: #07110d;
+  color: #08140a;
   font-size: clamp(76px, 9vw, 128px);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.12em;
-  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.17);
+  text-shadow: 0 1px 0 rgba(255, 255, 200, 0.28);
   animation: digits-glitch 6s steps(1) infinite;
 }
 
@@ -126,7 +126,7 @@
   100% {
     opacity: 1;
     transform: none;
-    text-shadow: 0 2px 0 rgba(255, 255, 255, 0.17);
+    text-shadow: 0 1px 0 rgba(255, 255, 200, 0.28);
   }
   88% {
     opacity: 0.9;

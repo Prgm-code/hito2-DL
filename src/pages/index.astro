@@ -1,11 +1,5 @@
 ---
-import {
-  IconArrowRight,
-  IconPlanet,
-  IconShieldCheck,
-  IconUniverse,
-  IconUsers,
-} from '@tabler/icons-astro';
+import { IconArrowRight, IconPlanet, IconShieldCheck, IconUsers } from '@tabler/icons-astro';
 import BookingPanel from 'components/BookingPanel.astro';
 import DestinationCatalog from 'components/DestinationCatalog.astro';
 import Header from 'components/Header.astro';
@@ -57,9 +51,7 @@ import 'styles/home.css';
       </div>
 
       <div class="hero-visual">
-        <Portal size="clamp(220px, 28vw, 360px)">
-          <IconUniverse size={120} stroke={1.1} aria-hidden="true" />
-        </Portal>
+        <Portal size="clamp(260px, 34vw, 440px)" />
         <section class="hero-readout glass" aria-label="Coordenadas del portal">
           <span class="hud-label">Coordenadas</span>
           <code>ORIGEN · TIERRA C-137</code>
